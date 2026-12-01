@@ -96,6 +96,7 @@ const elements = {
   pixelSummary: document.querySelector("#pixel-summary"),
   preCanvas: document.querySelector("#pre-canvas"),
   currentCanvas: document.querySelector("#current-canvas"),
+  currentUnmaskedCanvas: document.querySelector("#current-unmasked-canvas"),
   probabilityCanvas: document.querySelector("#probability-canvas"),
   maskCanvas: document.querySelector("#mask-canvas"),
   downloadMask: document.querySelector("#download-mask"),
@@ -766,8 +767,8 @@ function renderToCanvas(canvas, pixelFunction, fullResolution = false) {
   context.putImageData(output, 0, 0);
 }
 
-function falseColor(raster, index) {
-  if (!raster.clear[index]) return [104, 110, 108, 255];
+function falseColor(raster, index, maskUnclear = true) {
+  if (maskUnclear && !raster.clear[index]) return [104, 110, 108, 255];
   return raster.bands.map(band => {
     const normalized = Math.min(1, Math.max(0, Number(band[index]) / REFLECTANCE_SCALE));
     return Math.round(255 * Math.pow(normalized, 0.72));
@@ -794,6 +795,7 @@ function renderResults() {
   elements.thresholdValue.value = threshold.toFixed(2);
   renderToCanvas(elements.preCanvas, index => falseColor(state.pre, index));
   renderToCanvas(elements.currentCanvas, index => falseColor(state.current, index));
+  renderToCanvas(elements.currentUnmaskedCanvas, index => falseColor(state.current, index, false));
   renderToCanvas(elements.probabilityCanvas, index => state.current.clear[index] ? [...probabilityColor(state.probability[index]), 255] : [105, 105, 105, 255]);
   renderToCanvas(elements.maskCanvas, index => maskColor(index, threshold));
   let valid = 0;

@@ -10,6 +10,27 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFileSync(path.join(root, name), "utf8");
 const css = read("preview.css");
 
+test("US unmasked preview preserves cloudy reflectance without changing masked views or data", () => {
+  const source = read("app.js");
+  const definition = source.match(/function falseColor\(raster, index, maskUnclear = true\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(definition);
+  const color = vm.runInNewContext(`(${definition})`, { REFLECTANCE_SCALE: 5000 });
+  const raster = { clear: [0, 1, 0], bands: [[5000, 5000, 0], [2500, 2500, 0], [0, 0, 0]] };
+  const before = JSON.stringify(raster);
+  assert.deepEqual(Array.from(color(raster, 0)), [104, 110, 108, 255]);
+  const raw = Array.from(color(raster, 0, false));
+  assert.equal(raw[0], 255);
+  assert.ok(raw[1] > 0 && raw[1] < 255);
+  assert.equal(raw[2], 0);
+  assert.deepEqual(raw, Array.from(color(raster, 1)));
+  assert.deepEqual(Array.from(color(raster, 2, false)), [0, 0, 0]);
+  assert.equal(JSON.stringify(raster), before);
+  assert.match(read("index.html"), /<canvas id="current-unmasked-canvas"><\/canvas>/);
+  assert.match(source, /currentUnmaskedCanvas: document.querySelector\("#current-unmasked-canvas"\)/);
+  assert.match(source, /renderToCanvas\(elements.currentUnmaskedCanvas, index => falseColor\(state.current, index, false\)\)/);
+  assert.match(source, /if \(!state.current.clear\[index\]\) return \[155, 155, 155, 255\]/);
+});
+
 test("shared preview styles fill panels without changing the raster", () => {
   const shell = css.match(/\.results \.canvas-shell\s*\{([^}]+)\}/)?.[1];
   const canvas = css.match(/\.results \.canvas-shell canvas\s*\{([^}]+)\}/)?.[1];
