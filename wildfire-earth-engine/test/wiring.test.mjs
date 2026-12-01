@@ -26,6 +26,17 @@ const htmlSource = read("index.html");
 
 const camel = id => id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
+test("both routes offer a one-day target search without changing their defaults", () => {
+  for (const [prefix, defaultRadius] of [["", "5"], ["ca/", "10"]]) {
+    const html = readFileSync(path.join(root, prefix, "index.html"), "utf8");
+    const select = html.match(/<select id="target-window">([\s\S]*?)<\/select>/)?.[1];
+    assert.ok(select);
+    assert.match(select, /<option value="1">±1 day<\/option>/);
+    assert.ok(select.includes(`<option value="${defaultRadius}" selected>`));
+    assert.equal((select.match(/\bselected\b/g) || []).length, 1);
+  }
+});
+
 /** The id list app.js feeds into its querySelector loop. */
 function requestedIds() {
   const block = appSource.match(/const elements = \{\};\s*for \(const id of \[([\s\S]*?)\]\)/);
