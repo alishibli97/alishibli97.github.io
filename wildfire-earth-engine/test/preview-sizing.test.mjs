@@ -10,6 +10,40 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = name => readFileSync(path.join(root, name), "utf8");
 const css = read("preview.css");
 
+test("US unmasked panel is opt-in and toggles without fetching or inference", () => {
+  const html = read("index.html");
+  const input = html.match(/<input id="show-unmasked"[^>]*>/)?.[0];
+  assert.ok(input);
+  assert.match(input, /type="checkbox"/);
+  assert.doesNotMatch(input, /\bchecked\b/);
+  assert.match(html, /<figure id="current-unmasked-panel" hidden>/);
+  const source = read("app.js");
+  const definition = source.match(/function renderUnmaskedPreview\(\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(definition);
+  const elements = { showUnmasked: { checked: false }, currentUnmaskedPanel: {}, currentUnmaskedCanvas: {} };
+  const state = { current: {} };
+  let draws = 0;
+  const render = vm.runInNewContext(`(${definition})`, {
+    elements, state, renderToCanvas: () => { draws += 1; },
+  });
+  render();
+  assert.equal(elements.currentUnmaskedPanel.hidden, true);
+  assert.equal(draws, 0);
+  elements.showUnmasked.checked = true;
+  render();
+  assert.equal(elements.currentUnmaskedPanel.hidden, false);
+  assert.equal(draws, 1);
+  elements.showUnmasked.checked = false;
+  render();
+  assert.equal(elements.currentUnmaskedPanel.hidden, true);
+  assert.equal(draws, 1);
+  state.current = null;
+  elements.showUnmasked.checked = true;
+  render();
+  assert.equal(draws, 1);
+  assert.match(source, /elements.showUnmasked.addEventListener\("change", renderUnmaskedPreview\)/);
+});
+
 test("US unmasked preview preserves cloudy reflectance without changing masked views or data", () => {
   const source = read("app.js");
   const definition = source.match(/function falseColor\(raster, index, maskUnclear = true\) \{[\s\S]*?\n\}/)?.[0];

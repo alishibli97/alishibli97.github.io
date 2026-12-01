@@ -97,6 +97,8 @@ const elements = {
   preCanvas: document.querySelector("#pre-canvas"),
   currentCanvas: document.querySelector("#current-canvas"),
   currentUnmaskedCanvas: document.querySelector("#current-unmasked-canvas"),
+  currentUnmaskedPanel: document.querySelector("#current-unmasked-panel"),
+  showUnmasked: document.querySelector("#show-unmasked"),
   probabilityCanvas: document.querySelector("#probability-canvas"),
   maskCanvas: document.querySelector("#mask-canvas"),
   downloadMask: document.querySelector("#download-mask"),
@@ -790,12 +792,19 @@ function maskColor(index, threshold) {
   return state.probability[index] >= threshold ? [255, 255, 255, 255] : [0, 0, 0, 255];
 }
 
+function renderUnmaskedPreview() {
+  elements.currentUnmaskedPanel.hidden = !elements.showUnmasked.checked;
+  if (elements.showUnmasked.checked && state.current) {
+    renderToCanvas(elements.currentUnmaskedCanvas, index => falseColor(state.current, index, false));
+  }
+}
+
 function renderResults() {
   const threshold = Number(elements.threshold.value);
   elements.thresholdValue.value = threshold.toFixed(2);
   renderToCanvas(elements.preCanvas, index => falseColor(state.pre, index));
   renderToCanvas(elements.currentCanvas, index => falseColor(state.current, index));
-  renderToCanvas(elements.currentUnmaskedCanvas, index => falseColor(state.current, index, false));
+  renderUnmaskedPreview();
   renderToCanvas(elements.probabilityCanvas, index => state.current.clear[index] ? [...probabilityColor(state.probability[index]), 255] : [105, 105, 105, 255]);
   renderToCanvas(elements.maskCanvas, index => maskColor(index, threshold));
   let valid = 0;
@@ -861,6 +870,7 @@ document.addEventListener("fullscreenchange", () => {
   setMapExpanded(document.fullscreenElement === elements.mapWorkspace);
 });
 elements.threshold.addEventListener("input", () => state.probability && renderResults());
+elements.showUnmasked.addEventListener("change", renderUnmaskedPreview);
 elements.downloadMask.addEventListener("click", downloadMask);
 elements.downloadStack.addEventListener("click", downloadSourceStack);
 

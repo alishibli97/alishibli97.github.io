@@ -127,10 +127,11 @@
         <article><span>Predicted burned</span><strong id="burned-summary">—</strong><small id="pixel-summary">—</small></article>
       </div>
 
+      <p><label><input id="show-unmasked" type="checkbox" aria-controls="current-unmasked-panel"> Show unmasked image (clouds/smoke visible)</label></p>
       <div class="canvas-grid">
         <figure><div class="canvas-shell"><canvas id="pre-canvas"></canvas></div><figcaption><b>Selected pre-fire</b><span>B12 / B8 / B4 · dataset order</span></figcaption></figure>
         <figure><div class="canvas-shell"><canvas id="current-canvas"></canvas></div><figcaption><b>Selected current</b><span>B12 / B8 / B4 · dataset order</span></figcaption></figure>
-        <figure><div class="canvas-shell"><canvas id="current-unmasked-canvas"></canvas></div><figcaption><b>Current image — unmasked</b><span>B12 / B8 / B4 false color · clouds/smoke visible · missing data remain black</span></figcaption></figure>
+        <figure id="current-unmasked-panel" hidden><div class="canvas-shell"><canvas id="current-unmasked-canvas"></canvas></div><figcaption><b>Current image — unmasked</b><span>B12 / B8 / B4 false color · clouds/smoke visible · missing data remain black</span></figcaption></figure>
         <figure><div class="canvas-shell"><canvas id="probability-canvas"></canvas></div><figcaption><b>Burn probability</b><span>Black → orange → white</span></figcaption></figure>
         <figure><div class="canvas-shell"><canvas id="mask-canvas"></canvas></div><figcaption><b>Binary prediction</b><span>White burned · black unburned · grey invalid</span></figcaption></figure>
       </div>
@@ -155,6 +156,6 @@
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/earthengine/1.7.47/earthengine-api.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.webgpu.min.js"></script>
-  <script type="module" src="./app.js?v=20261201-1"></script>
+  <script type="module" src="./app.js?v=20261201-2"></script>
 </body>
 </html>
